@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: analytics-dashboard
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: ZMR_ADDRESS
+        sync: false
+      - key: ZMR_WORKER
+        value: render-01
